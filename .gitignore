@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.vercel/
+dist/
+build/
+coverage/
+.DS_Store
