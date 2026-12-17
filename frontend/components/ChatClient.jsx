@@ -143,7 +143,7 @@ function CampusMark({ size = "normal" }) {
     >
       <div
         className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/campus.jpg')" }}
+        style={{ backgroundImage: "url('/campus.jpeg')" }}
       />
       <div className="absolute inset-0 bg-cyan-950/35" />
       <div className="absolute inset-0 flex items-center justify-center">
@@ -1682,7 +1682,7 @@ export default function ChatClient() {
 
   return (
     <main
-      className={`min-h-screen overflow-hidden transition-colors duration-300 ${theme.page}`}
+      className={`min-h-screen overflow-x-hidden transition-colors duration-300 ${theme.page}`}
       style={{
         backgroundImage: lightMode
           ? "radial-gradient(rgba(15,23,42,0.07) 0.8px, transparent 0.8px)"
@@ -1691,7 +1691,7 @@ export default function ChatClient() {
       }}
     >
       <div
-        className={`mx-auto flex min-h-screen w-full max-w-md flex-col border-x border-black/[0.025] shadow-[0_0_90px_rgba(0,0,0,0.15)] transition-colors duration-300 ${theme.container}`}
+        className={`swestrangers-shell mx-auto flex min-h-screen w-full max-w-6xl flex-col border-x border-black/[0.025] shadow-[0_0_90px_rgba(0,0,0,0.15)] transition-colors duration-300 ${theme.container}`}
       >
         {screen === "home" && (
           <>
@@ -2190,6 +2190,7 @@ export default function ChatClient() {
         )}
 
         {screen === "chat" && (
+          <section className="swestrangers-chat-layout">
           <>
             <header className={`sticky top-0 z-20 flex h-[72px] shrink-0 items-center justify-between border-b px-4 backdrop-blur-xl ${theme.header}`}>
               <div className="flex min-w-0 items-center gap-3">
@@ -2623,6 +2624,7 @@ export default function ChatClient() {
               </p>
             </footer>
           </>
+          </section>
         )}
       </div>
 

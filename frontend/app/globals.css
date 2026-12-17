@@ -2,28 +2,140 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  box-sizing: border-box;
+:root {
+  color-scheme: dark;
+  --app-bg: #090d18;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+* { box-sizing: border-box; }
 
 html,
 body {
-  margin: 0;
+  width: 100%;
   min-height: 100%;
+  margin: 0;
 }
 
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: #090d18;
-  color: #ffffff;
+  overflow-x: hidden;
+  background: var(--app-bg);
+  color: #fff;
   font-family: Arial, sans-serif;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
 }
+
+button,
+input,
+textarea,
+select { font: inherit; }
+button { touch-action: manipulation; }
+input, textarea { font-size: 16px; }
 
 .campus-text {
-  background-image: url("/campus.jpg");
+  background-image: url("/campus.jpeg");
   background-position: center;
   background-size: cover;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+/* Shared page frame */
+.swestrangers-shell {
+  width: 100%;
+  min-height: 100dvh;
+}
+
+/* Keep landing and information screens readable on wide monitors. */
+.swestrangers-shell > div.flex.flex-1.flex-col {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
+/* Chat uses the available viewport instead of growing behind the keyboard. */
+.swestrangers-chat-layout {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: min(100%, 920px);
+  height: 100dvh;
+  min-height: 0;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.swestrangers-chat-layout > header {
+  min-height: 64px;
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.swestrangers-chat-layout > div[aria-label="Chat messages"] {
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+
+.swestrangers-chat-layout > footer {
+  padding-bottom: max(0.75rem, var(--safe-bottom));
+}
+
+/* Keep long messages and game cards inside narrow screens. */
+.swestrangers-chat-layout [class*="max-w-[85%]"],
+.swestrangers-chat-layout [class*="w-[92%]"] {
+  min-width: 0;
+  max-width: min(88%, 680px);
+}
+
+.swestrangers-chat-layout input {
+  min-width: 0;
+  font-size: 16px;
+}
+
+.swestrangers-chat-layout button,
+.swestrangers-shell button,
+.swestrangers-shell a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  .swestrangers-chat-layout {
+    height: min(100dvh, 1100px);
+    border-inline: 1px solid rgb(255 255 255 / 0.06);
+    box-shadow: 0 20px 80px rgb(0 0 0 / 0.22);
+  }
+
+  .swestrangers-chat-layout > header { padding-inline: 1.5rem; }
+  .swestrangers-chat-layout > div[aria-label="Chat messages"] { padding-inline: 1.5rem; }
+  .swestrangers-chat-layout > footer { padding-inline: 1.5rem; }
+}
+
+@media (max-width: 480px) {
+  .swestrangers-shell { border-inline: 0 !important; }
+  .swestrangers-chat-layout { height: 100dvh; }
+  .swestrangers-chat-layout > header { padding-inline: 0.85rem; }
+  .swestrangers-chat-layout > div[aria-label="Chat messages"] { padding-inline: 0.75rem; }
+  .swestrangers-chat-layout > footer { padding: 0.65rem 0.7rem max(0.65rem, var(--safe-bottom)); }
+  .swestrangers-chat-layout > footer form { gap: 0.45rem; }
+  .swestrangers-chat-layout > footer form > button:first-child { padding-inline: 0.7rem; }
+  .swestrangers-chat-layout > footer form input { padding-inline: 0.9rem; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .swestrangers-chat-layout > header { min-height: 54px; height: 54px; }
+  .swestrangers-chat-layout > footer { padding-top: 0.4rem; }
+  .swestrangers-chat-layout > footer > p { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
