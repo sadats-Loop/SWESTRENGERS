@@ -1695,16 +1695,16 @@ export default function ChatClient() {
       >
         {screen === "home" && (
           <>
-            <header className={`relative z-30 flex items-center justify-between gap-2 border-b px-3 py-4 ${theme.header}`}>
+            <header className={`sticky top-0 z-30 flex items-center justify-between gap-3 border-b px-4 py-3 backdrop-blur-xl sm:px-6 sm:py-4 ${theme.header}`}>
               <BrandLogo />
 
-              <div className="flex shrink-0 items-center gap-2">
-                <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/[0.12] px-2.5 py-2">
-                  <span className="relative flex h-2 w-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/[0.09] px-2.5 py-2 sm:px-3">
+                  <span className="relative flex h-2 w-2 shrink-0">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
                     <span className="relative h-2 w-2 rounded-full bg-green-400" />
                   </span>
-                  <span className="whitespace-nowrap text-[10px] font-bold tabular-nums text-emerald-400">
+                  <span className="whitespace-nowrap text-[10px] font-bold tabular-nums text-emerald-400 sm:text-xs">
                     {onlineCount.toLocaleString()} online
                   </span>
                 </div>
@@ -1715,13 +1715,13 @@ export default function ChatClient() {
                     aria-label="Online visitors"
                     aria-expanded={usersPanelOpen}
                     onClick={() => setUsersPanelOpen((value) => !value)}
-                    className={`rounded-xl p-2 transition hover:bg-cyan-400/10 hover:text-cyan-400 ${usersPanelOpen ? "bg-cyan-400/10 text-cyan-400" : theme.muted}`}
+                    className={`rounded-xl p-2.5 transition hover:bg-cyan-400/10 hover:text-cyan-400 ${usersPanelOpen ? "bg-cyan-400/10 text-cyan-400" : theme.muted}`}
                   >
                     <Users size={17} />
                   </button>
 
                   {usersPanelOpen && (
-                    <div className="absolute right-0 top-11 z-50 w-52 rounded-2xl border border-slate-700 bg-[#11191E] p-4 text-white shadow-2xl">
+                    <div className="absolute right-0 top-12 z-50 w-[min(13rem,calc(100vw-2rem))] rounded-2xl border border-slate-700 bg-[#11191E] p-4 text-white shadow-2xl">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-semibold">Community presence</p>
                         <button
@@ -1756,7 +1756,7 @@ export default function ChatClient() {
                   aria-label={isBookmarked ? "Remove bookmark" : "Bookmark website"}
                   aria-pressed={isBookmarked}
                   onClick={toggleBookmark}
-                  className={`rounded-xl p-2 transition hover:bg-cyan-400/10 hover:text-cyan-400 ${isBookmarked ? "text-cyan-400" : theme.muted}`}
+                  className={`rounded-xl p-2.5 transition hover:bg-cyan-400/10 hover:text-cyan-400 ${isBookmarked ? "text-cyan-400" : theme.muted}`}
                 >
                   <Bookmark size={17} fill={isBookmarked ? "currentColor" : "none"} />
                 </button>
@@ -1765,157 +1765,177 @@ export default function ChatClient() {
                   type="button"
                   aria-label="Toggle theme"
                   onClick={toggleTheme}
-                  className={`rounded-xl p-2 transition hover:bg-cyan-400/10 hover:text-cyan-400 ${theme.muted}`}
+                  className={`rounded-xl p-2.5 transition hover:bg-cyan-400/10 hover:text-cyan-400 ${theme.muted}`}
                 >
                   {lightMode ? <Moon size={17} /> : <Sun size={17} />}
                 </button>
               </div>
             </header>
 
-            <div className="flex flex-1 flex-col px-3 pb-5 pt-3">
+            <div className="relative flex flex-1 flex-col overflow-hidden px-3 pb-6 pt-4 sm:px-6 sm:pb-8 sm:pt-6">
+              <div className="pointer-events-none absolute left-1/2 top-20 h-64 w-64 -translate-x-1/2 rounded-full bg-cyan-400/[0.07] blur-3xl" />
+              <div className="pointer-events-none absolute -right-24 top-1/3 h-64 w-64 rounded-full bg-violet-500/[0.06] blur-3xl" />
+
               {announcementVisible && (
-                <div className="mb-3 flex items-center gap-2 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.08] px-3 py-2.5">
-                  <span className="shrink-0 rounded-full bg-cyan-400 px-2 py-1 text-[9px] font-extrabold text-slate-950">NEW</span>
-                  <p className="flex-1 text-[10px] leading-[1.5] text-slate-700 dark:text-slate-200">
+                <div className="relative mx-auto mb-4 flex w-full max-w-3xl items-center gap-2.5 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.07] px-3.5 py-3 shadow-sm sm:mb-6 sm:px-4">
+                  <span className="shrink-0 rounded-full bg-cyan-400 px-2.5 py-1 text-[9px] font-extrabold tracking-wide text-slate-950">NEW</span>
+                  <p className="min-w-0 flex-1 text-[11px] leading-5 text-slate-700 dark:text-slate-200 sm:text-xs">
                     Meet fellow software engineers & developers on campus & worldwide!
                   </p>
                   <button
                     type="button"
                     onClick={() => setAnnouncementVisible(false)}
                     aria-label="Dismiss announcement"
-                    className="shrink-0 text-slate-400 transition hover:text-white"
+                    className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
                   >
                     <X size={15} />
                   </button>
                 </div>
               )}
 
-              <section className={`my-auto rounded-3xl border p-5 shadow-[0_15px_50px_rgba(0,0,0,0.12)] transition-colors ${theme.card}`}>
-                <CampusMark />
+              <section className={`relative z-10 my-auto mx-auto w-full max-w-3xl overflow-hidden rounded-[28px] border p-4 shadow-[0_24px_80px_rgba(0,0,0,0.18)] transition-colors sm:rounded-[32px] sm:p-7 md:p-9 ${theme.card}`}>
+                <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border border-cyan-400/[0.08]" />
+                <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-cyan-400/[0.06] blur-2xl" />
 
-                <div className="mt-4 flex items-center gap-2">
-                  <span className="h-px w-5 bg-cyan-400" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[2px] text-cyan-500">
-                    A community without introductions
-                  </p>
-                </div>
+                <div className="relative">
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-3">
+                        <CampusMark />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-[2px] text-cyan-500">SWE STRANGERS</p>
+                          <p className={`mt-0.5 text-[10px] ${theme.muted}`}>A little campus connection starts here</p>
+                        </div>
+                      </div>
 
-                <h1 className={`mt-3 text-[29px] font-bold leading-[1.12] tracking-[-1.1px] ${theme.text}`}>
-                  Talk to one random <span className="text-cyan-400">SWE stranger.</span>
-                </h1>
+                      <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/[0.07] px-3 py-1.5">
+                        <Sparkles size={12} className="text-cyan-400" />
+                        <span className="text-[9px] font-bold uppercase tracking-[1.5px] text-cyan-500 sm:text-[10px]">
+                          A community without introductions
+                        </span>
+                      </div>
 
-                <p className={`mt-3 text-xs leading-6 ${theme.muted}`}>
-                  Text only. No signup. No awkward LinkedIn introductions.
-                  Just two strangers and a conversation.
-                </p>
+                      <h1 className={`mt-4 max-w-xl text-[clamp(2rem,6vw,3.5rem)] font-black leading-[1.04] tracking-[-0.055em] ${theme.text}`}>
+                        Talk to one random <span className="bg-gradient-to-r from-cyan-400 to-sky-500 bg-clip-text text-transparent">SWE stranger.</span>
+                      </h1>
 
-                <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-emerald-500/[0.07] px-3 py-2.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
-                    <span className="relative h-2 w-2 rounded-full bg-green-400" />
-                  </span>
-                  <span className="text-[11px] font-semibold tabular-nums text-emerald-500">
-                    {onlineCount.toLocaleString()} techies online now
-                  </span>
-                </div>
+                      <p className={`mt-4 max-w-lg text-xs leading-6 sm:text-sm sm:leading-7 ${theme.muted}`}>
+                        Text only. No signup. No awkward LinkedIn introductions.
+                        Just two strangers, one shared space, and a conversation that could go anywhere.
+                      </p>
+                    </div>
 
-                <div className="mt-5">
-                  <div className="mb-2 flex items-center justify-between">
-                    <p className={`text-[11px] font-bold ${theme.text}`}>Department</p>
-                    <span className="text-[9px] text-cyan-500">Match preference</span>
+                    <div className="hidden shrink-0 sm:flex sm:h-24 sm:w-24 sm:items-center sm:justify-center sm:rounded-[26px] sm:border sm:border-cyan-400/15 sm:bg-cyan-400/[0.06]">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-400/10 text-cyan-400">
+                        <MessageCircle size={30} strokeWidth={1.6} />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      {
-                        id: "swe",
-                        title: "SWE Department",
-                        description: "Software Engineering",
-                        icon: <Code2 size={19} />,
-                      },
-                      {
-                        id: "other",
-                        title: "Other Departments",
-                        description: "Students from other departments",
-                        icon: <Users size={19} />,
-                      },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setDepartment(item.id)}
-                        aria-pressed={department === item.id}
-                        className={`relative flex min-h-[100px] flex-col items-start rounded-2xl border p-3 text-left transition-all ${
-                          department === item.id
-                            ? "border-cyan-400 bg-cyan-400/[0.10]"
-                            : lightMode
-                              ? "border-slate-200 bg-slate-50 hover:border-cyan-400/50"
-                              : "border-white/10 bg-white/[0.025] hover:border-cyan-400/40"
-                        }`}
-                      >
-                        <div className="flex w-full items-center justify-between">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-500">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.055] px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="relative flex h-2.5 w-2.5 shrink-0">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
+                        <span className="relative h-2.5 w-2.5 rounded-full bg-green-400" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-emerald-500 sm:text-xs">Community is active right now</span>
+                    </div>
+                    <span className="text-xs font-extrabold tabular-nums text-emerald-500 sm:text-sm">
+                      {onlineCount.toLocaleString()} <span className="font-medium">online</span>
+                    </span>
+                  </div>
+
+                  <div className="mt-7 sm:mt-8">
+                    <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                      <div>
+                        <p className={`text-sm font-extrabold ${theme.text}`}>Choose your circle</p>
+                        <p className={`mt-1 text-[10px] ${theme.muted}`}>Who would you like to meet?</p>
+                      </div>
+                      <span className="rounded-full bg-cyan-400/[0.08] px-2.5 py-1 text-[9px] font-semibold text-cyan-500">MATCH PREFERENCE</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {[
+                        {
+                          id: "swe",
+                          title: "SWE Department",
+                          description: "Meet fellow Software Engineering students.",
+                          icon: <Code2 size={20} />,
+                        },
+                        {
+                          id: "other",
+                          title: "Other Departments",
+                          description: "Connect with students from other departments.",
+                          icon: <Users size={20} />,
+                        },
+                      ].map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setDepartment(item.id)}
+                          aria-pressed={department === item.id}
+                          className={`group relative flex min-h-[116px] min-w-0 items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 sm:min-h-[132px] sm:p-5 ${
+                            department === item.id
+                              ? "border-cyan-400/70 bg-cyan-400/[0.09] shadow-[0_0_0_1px_rgba(34,211,238,0.12),0_12px_30px_rgba(34,211,238,0.06)]"
+                              : lightMode
+                                ? "border-slate-200 bg-slate-50/80 hover:border-cyan-400/50 hover:bg-cyan-50/50"
+                                : "border-white/10 bg-white/[0.025] hover:border-cyan-400/40 hover:bg-cyan-400/[0.04]"
+                          }`}
+                        >
+                          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${department === item.id ? "bg-cyan-400 text-slate-950" : "bg-cyan-400/10 text-cyan-500 group-hover:bg-cyan-400/15"}`}>
                             {item.icon}
                           </div>
-                          {department === item.id && (
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-400 text-slate-950">
-                              <Check size={12} strokeWidth={3} />
+                          <div className="min-w-0 flex-1 pr-5">
+                            <span className={`block text-xs font-extrabold leading-5 sm:text-sm ${department === item.id ? "text-cyan-500" : theme.text}`}>
+                              {item.title}
                             </span>
-                          )}
-                        </div>
-                        <span className={`mt-3 text-[11px] font-bold ${department === item.id ? "text-cyan-500" : theme.text}`}>
-                          {item.title}
-                        </span>
-                        <span className={`mt-1 text-[9px] leading-4 ${theme.muted}`}>
-                          {item.description}
-                        </span>
-                      </button>
-                    ))}
+                            <span className={`mt-1.5 block text-[10px] leading-5 sm:text-[11px] ${theme.muted}`}>
+                              {item.description}
+                            </span>
+                          </div>
+                          <span className={`absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full border transition ${department === item.id ? "border-cyan-400 bg-cyan-400 text-slate-950" : "border-slate-500/30 text-transparent"}`}>
+                            <Check size={12} strokeWidth={3} />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className={`mt-3 flex items-start gap-2 text-[10px] leading-5 ${theme.muted}`}>
+                      <Lock size={12} className="mt-0.5 shrink-0 text-cyan-500" />
+                      তোমার নির্বাচিত বিভাগের গ্রুপ থেকেই Stranger খোঁজা হবে।
+                    </p>
                   </div>
 
-                  <p className={`mt-2 text-[9px] leading-4 ${theme.muted}`}>
-                    তোমার নির্বাচিত বিভাগের গ্রুপ থেকেই Stranger খোঁজা হবে।
-                  </p>
-                </div>
+                  <div className="mt-6 border-t border-slate-500/15 pt-5 sm:mt-7 sm:pt-6">
+                    <button
+                      type="button"
+                      onClick={enterGuidelines}
+                      className="group flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-[0_10px_30px_rgba(34,211,238,0.2)] transition duration-200 hover:-translate-y-0.5 hover:from-cyan-300 hover:to-sky-300 hover:shadow-[0_14px_36px_rgba(34,211,238,0.28)] active:translate-y-0 sm:text-base"
+                    >
+                      চলো, আড্ডা শুরু করি!
+                      <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={enterGuidelines}
-                  className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-4 text-xs font-bold text-slate-950 shadow-[0_0_20px_rgba(34,211,238,0.2)] transition hover:bg-cyan-300 active:scale-[0.98]"
-                >
-                  Start chatting
-                  <ArrowRight size={16} />
-                </button>
-
-                <div className="mt-3 flex justify-center">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-400/[0.08] px-3 py-1.5 text-[10px] text-cyan-500">
-                    <Lock size={11} />
-                    No account. No chat history.
-                  </span>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  {[
-                    "No signup, no profile",
-                    "Temporary conversations",
-                    "No public identity",
-                  ].map((item) => (
-                    <div key={item} className={`flex items-center gap-2 text-[10px] ${theme.muted}`}>
-                      <Check size={13} className="shrink-0 text-cyan-500" />
-                      {item}
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                      {[
+                        "No signup, no profile",
+                        "Temporary conversations",
+                        "No public identity",
+                      ].map((item) => (
+                        <span key={item} className={`inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] ${theme.muted}`}>
+                          <Check size={12} className="shrink-0 text-cyan-500" />
+                          {item}
+                        </span>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </div>
 
-                <div className="mt-5 border-t border-slate-500/15 pt-3">
-                  <p className={`text-center text-[10px] leading-[1.7] ${theme.muted}`}>
-                    No awkward introductions. No profile hunting.
-                    Your next conversation might be better than your last group project. 😭
+                  <p className={`mt-5 text-center text-[10px] leading-5 ${theme.muted}`}>
+                    No awkward introductions. No profile hunting. Your next conversation might be better than your last group project. 😭
                   </p>
                 </div>
               </section>
 
-              <footer className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-5 text-[10px] ${theme.muted}`}>
+              <footer className={`relative z-10 mx-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-2 pt-5 text-[10px] ${theme.muted}`}>
                 <button
                   type="button"
                   onClick={() => changeScreen("developer")}
@@ -1923,10 +1943,10 @@ export default function ChatClient() {
                 >
                   Meet the Developer
                 </button>
-                <span>·</span>
-                <a href="/terms" className="hover:text-cyan-400">Terms</a>
-                <span>·</span>
-                <a href="/privacy" className="hover:text-cyan-400">Privacy</a>
+                <span aria-hidden="true">·</span>
+                <a href="/terms" className="transition hover:text-cyan-400">Terms</a>
+                <span aria-hidden="true">·</span>
+                <a href="/privacy" className="transition hover:text-cyan-400">Privacy</a>
               </footer>
             </div>
           </>
