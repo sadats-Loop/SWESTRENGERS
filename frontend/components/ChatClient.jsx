@@ -1977,10 +1977,10 @@ export default function ChatClient() {
                       </div>
                     </div>
                   </div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-200">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
-                    Probably fixing something right now
-                  </div>
+                <div className="inline-flex self-center items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-200">
+  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
+  Probably fixing something right now
+</div>
                   <p className="mt-4 text-sm leading-7 text-slate-200">
                     I build web things, learn by breaking web things, and occasionally convince those web things to work again.
                     SWE STRANGERS started as an idea to make meeting fellow tech people a little less awkward.
