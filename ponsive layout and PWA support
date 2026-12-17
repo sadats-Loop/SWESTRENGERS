@@ -1,0 +1,11 @@
+ frontend/app/global.css                     |  30 [31m-------[m
+ frontend/app/globals.css                    | 124 [32m++++++++++++++++++++++++++[m[31m--[m
+ frontend/app/layout.js                      |  27 [32m++++[m[31m--[m
+ frontend/components/ChatClient.jsx          |   8 [32m+[m[31m-[m
+ frontend/components/PWARegister.jsx         |  17 [32m++++[m
+ frontend/public/icons/icon-192.png          | Bin [31m0[m -> [32m3006[m bytes
+ frontend/public/icons/icon-512.png          | Bin [31m0[m -> [32m8221[m bytes
+ frontend/public/icons/icon-maskable-512.png | Bin [31m0[m -> [32m8221[m bytes
+ frontend/public/manifest.webmanifest        |  17 [32m++++[m
+ frontend/public/sw.js                       |  44 [32m++++++++++[m
+ 10 files changed, 219 insertions(+), 48 deletions(-)
