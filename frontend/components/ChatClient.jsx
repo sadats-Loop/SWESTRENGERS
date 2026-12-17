@@ -510,25 +510,56 @@ export default function ChatClient() {
     };
   }, []);
 
-  // Keep the conversation pinned to the bottom only while the visitor
-  // is already reading the latest messages. This avoids fighting manual
-  // scrolling and avoids scrollIntoView moving the whole page on mobile.
+  // Keep native scrolling in charge. We only schedule a tiny, coalesced
+  // bottom-position update when the reader is already near the latest message.
   const isNearBottomRef = useRef(true);
+  const scrollFrameRef = useRef(null);
+
+  const scheduleLatestMessageScroll = useCallback(() => {
+    if (scrollFrameRef.current !== null) {
+      cancelAnimationFrame(scrollFrameRef.current);
+    }
+
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      scrollFrameRef.current = null;
+      const container = messagesContainerRef.current;
+
+      if (!container || screenRef.current !== "chat" || !isNearBottomRef.current) {
+        return;
+      }
+
+      // Assigning scrollTop avoids creating a queue of smooth-scroll animations
+      // when several WebSocket events arrive close together.
+      container.scrollTop = container.scrollHeight;
+    });
+  }, []);
 
   useEffect(() => {
-    const container = messagesContainerRef.current;
-    if (!container || screen !== "chat") return;
+    if (screen !== "chat") return;
+    scheduleLatestMessageScroll();
 
-    if (isNearBottomRef.current) {
-      // Instant positioning is intentional here: native touch scrolling
-      // remains fully momentum-driven and incoming messages cannot queue
-      // multiple competing smooth-scroll animations on slower phones.
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: "auto",
-      });
-    }
-  }, [messages, ticTacToe, partnerTyping, screen]);
+    return () => {
+      if (scrollFrameRef.current !== null) {
+        cancelAnimationFrame(scrollFrameRef.current);
+        scrollFrameRef.current = null;
+      }
+    };
+  }, [messages, ticTacToe, partnerTyping, screen, scheduleLatestMessageScroll]);
+
+  // Catch late layout changes (for example, a game card expanding) without
+  // polling or forcing the visitor away from an older message.
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    const content = container?.querySelector(".messenger-message-list");
+    if (!container || !content || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(() => {
+      if (isNearBottomRef.current) scheduleLatestMessageScroll();
+    });
+
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [screen, scheduleLatestMessageScroll]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -2288,7 +2319,7 @@ export default function ChatClient() {
                 const element = event.currentTarget;
                 const distanceFromBottom =
                   element.scrollHeight - element.clientHeight - element.scrollTop;
-                isNearBottomRef.current = distanceFromBottom < 120;
+                isNearBottomRef.current = distanceFromBottom <= 144;
               }}
               aria-live="polite"
               aria-label="Chat messages"
@@ -2689,9 +2720,14 @@ export default function ChatClient() {
           scroll-behavior: auto;
           scrollbar-width: thin;
           overflow-anchor: auto;
-          -webkit-transform: translateZ(0);
+          scrollbar-gutter: stable;
+          contain: layout style;
         }
         .messenger-timeline > * {
+          min-width: 0;
+        }
+        .messenger-message-list {
+          width: 100%;
           min-width: 0;
         }
         .messenger-message-row,
@@ -2699,6 +2735,9 @@ export default function ChatClient() {
         .messenger-bubble {
           min-width: 0;
           overflow-wrap: anywhere;
+          contain: layout paint style;
+          content-visibility: auto;
+          contain-intrinsic-size: auto 88px;
         }
         .messenger-composer {
           flex: 0 0 auto;
@@ -2733,6 +2772,11 @@ export default function ChatClient() {
         @media (prefers-reduced-motion: reduce) {
           .messenger-timeline {
             scroll-behavior: auto !important;
+          }
+          .messenger-message-row,
+          .messenger-send {
+            animation: none !important;
+            transition: none !important;
           }
         }
         .messenger-shell.messenger-light { background: #eef3f8 !important; }
