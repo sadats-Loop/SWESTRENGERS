@@ -416,7 +416,6 @@ export default function ChatClient() {
   const visitorIdRef = useRef(null);
   const mountedRef = useRef(false);
   const screenRef = useRef("home");
-  const messagesEndRef = useRef(null);
   const draftRef = useRef(null);
   const connectionAttemptRef = useRef(false);
   const reconnectTimerRef = useRef(null);
@@ -511,12 +510,25 @@ export default function ChatClient() {
     };
   }, []);
 
+  // Keep the conversation pinned to the bottom only while the visitor
+  // is already reading the latest messages. This avoids fighting manual
+  // scrolling and avoids scrollIntoView moving the whole page on mobile.
+  const isNearBottomRef = useRef(true);
+
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "end",
-    });
-  }, [messages, ticTacToe]);
+    const container = messagesContainerRef.current;
+    if (!container || screen !== "chat") return;
+
+    if (isNearBottomRef.current) {
+      // Instant positioning is intentional here: native touch scrolling
+      // remains fully momentum-driven and incoming messages cannot queue
+      // multiple competing smooth-scroll animations on slower phones.
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: "auto",
+      });
+    }
+  }, [messages, ticTacToe, partnerTyping, screen]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -2210,9 +2222,9 @@ export default function ChatClient() {
         )}
 
         {screen === "chat" && (
-          <section className="swestrangers-chat-layout">
+          <section className={`swestrangers-chat-layout messenger-shell ${lightMode ? "messenger-light" : "messenger-dark"}`}>
           <>
-            <header className={`sticky top-0 z-20 flex h-[72px] shrink-0 items-center justify-between border-b px-4 backdrop-blur-xl ${theme.header}`}>
+            <header className={`messenger-header relative z-20 flex h-[76px] shrink-0 items-center justify-between border-b px-4 backdrop-blur-2xl ${theme.header}`} >
               <div className="flex min-w-0 items-center gap-3">
                 <CampusMark size="small" />
                 <div className="min-w-0">
@@ -2246,7 +2258,7 @@ export default function ChatClient() {
                 </button>
 
                 {menuOpen && (
-                  <div className="absolute right-0 top-10 z-30 w-44 overflow-hidden rounded-xl border border-slate-700 bg-[#11191E] p-1 text-white shadow-xl">
+                  <div className="messenger-menu absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-2xl border p-1.5 text-white shadow-2xl">
                     <button
                       type="button"
                       onClick={reportStranger}
@@ -2271,11 +2283,17 @@ export default function ChatClient() {
 
             <div
               ref={messagesContainerRef}
-              className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3"
+              className="messenger-timeline flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5"
+              onScroll={(event) => {
+                const element = event.currentTarget;
+                const distanceFromBottom =
+                  element.scrollHeight - element.clientHeight - element.scrollTop;
+                isNearBottomRef.current = distanceFromBottom < 120;
+              }}
               aria-live="polite"
               aria-label="Chat messages"
             >
-              <div className="mb-3 rounded-xl border border-cyan-400/10 bg-cyan-400/[0.045] p-3 text-center text-[10px] leading-[1.7] text-slate-400">
+              <div className="messenger-safety mb-5 mx-auto w-full max-w-2xl rounded-2xl border p-3.5 text-center text-[11px] leading-[1.7]">
                 <span className="font-semibold text-cyan-400">Quick reminder:</span>{" "}
                 Never share your phone number, password, OTP, or home address.
                 Stay anonymous!
@@ -2343,12 +2361,12 @@ export default function ChatClient() {
                 </div>
               )}
 
-              <div className="flex flex-col gap-3">
+              <div className="messenger-message-list mx-auto flex w-full max-w-3xl flex-col gap-4">
                 {messages.map((message) => (
                   <div
                     key={message.id}
                     data-incoming-message-id={message.type === "incoming" && message.conversationId === conversationIdRef.current ? message.id : undefined}
-                    className={`flex w-full animate-[messageIn_0.22s_ease-out] ${message.type === "outgoing" ? "justify-end" : message.type === "system" ? "justify-center" : "justify-start"}`}
+                    className={`messenger-message-row flex w-full min-w-0 animate-[messageIn_0.22s_ease-out] ${message.type === "outgoing" ? "justify-end" : message.type === "system" ? "justify-center" : "justify-start"}`} 
                   >
                     {message.type === "system" ? (
                       <div className="my-1 max-w-[90%] rounded-full border border-slate-500/10 bg-slate-500/[0.07] px-3 py-2 text-center text-[9px] leading-5 text-slate-400">
@@ -2416,7 +2434,8 @@ export default function ChatClient() {
                         )}
                       </div>
                     ) : (
-                      <div className="max-w-[85%]">
+                      <div className={`messenger-bubble-group min-w-0 max-w-[min(82%,560px)] ${message.type === "outgoing" ? "items-end" : "items-start"}`}>
+                        {message.type === "incoming" && <div className="messenger-avatar mb-1.5 ml-1 flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold">S</div>}
                         <div
                           onPointerDown={() => handleReactionPointerDown(message.id)}
                           onPointerUp={() => handleReactionPointerUp(message.id)}
@@ -2428,10 +2447,10 @@ export default function ChatClient() {
                               longPressTriggeredRef.current = false;
                             }
                           }}
-                          className={`cursor-pointer select-none break-words rounded-[20px] px-4 py-2.5 text-[13px] leading-[1.55] shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-colors ${
+                          className={`messenger-bubble cursor-pointer select-none break-words rounded-[22px] px-4 py-3 text-[13px] leading-[1.65] shadow-lg transition-colors ${
                             message.type === "outgoing"
-                              ? "rounded-br-[6px] bg-[#1687F8] text-white"
-                              : "rounded-bl-[6px] border border-white/[0.045] bg-[#263238] text-slate-100"
+                              ? "messenger-bubble-out rounded-br-[7px] bg-gradient-to-br from-[#1687F8] to-[#0878E8] text-white"
+                              : "messenger-bubble-in rounded-bl-[7px] border text-slate-100"
                           }`}
                           style={{ touchAction: "pan-y" }}
                         >
@@ -2504,10 +2523,9 @@ export default function ChatClient() {
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
             </div>
 
-            <footer className={`sticky bottom-0 z-20 shrink-0 border-t p-3 backdrop-blur-2xl ${theme.footer}`}>
+            <footer className={`messenger-composer relative z-20 shrink-0 border-t px-4 pb-3 pt-3 backdrop-blur-2xl ${theme.footer}`}>
               <div className="mb-3 flex items-center gap-2">
                 <button
                   type="button"
@@ -2607,12 +2625,12 @@ export default function ChatClient() {
                 </div>
               )}
 
-              <form onSubmit={sendMessage} className="flex items-center gap-2.5">
+              <form onSubmit={sendMessage} className="messenger-compose-form mx-auto flex w-full max-w-3xl items-center gap-2.5">
                 <button
                   type="button"
                   onClick={nextStranger}
                   disabled={connection !== "connected"}
-                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.045] px-3.5 text-[11px] font-bold text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-300 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="messenger-next flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowRight size={14} />
                   Next
@@ -2625,14 +2643,14 @@ export default function ChatClient() {
                   maxLength={1200}
                   disabled={!matched}
                   placeholder={matched ? "Type a message..." : "Waiting for a stranger..."}
-                  className={`h-12 min-w-0 flex-1 rounded-full border px-5 text-[13px] outline-none transition placeholder:text-slate-500 focus:border-[#1687F8]/70 focus:ring-2 focus:ring-[#1687F8]/10 disabled:opacity-50 ${lightMode ? "border-slate-200 bg-slate-100 text-slate-900" : "border-white/[0.07] bg-[#263238] text-white"}`}
+                  className={`messenger-input h-12 min-w-0 flex-1 rounded-full border px-5 text-[13px] outline-none transition placeholder:text-slate-500 focus:border-[#1687F8]/70 focus:ring-4 focus:ring-[#1687F8]/10 disabled:opacity-50 ${lightMode ? "border-slate-200 bg-white text-slate-900" : "border-white/[0.08] bg-[#17232D] text-white"}`} 
                 />
 
                 <button
                   type="submit"
                   disabled={!matched || !draft.trim()}
                   aria-label="Send message"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1687F8] text-white shadow-[0_3px_12px_rgba(22,135,248,0.22)] transition hover:bg-[#0878E8] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none"
+                  className="messenger-send flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1687F8] to-[#0868D7] text-white shadow-[0_6px_18px_rgba(22,135,248,0.28)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none"
                 >
                   <Send size={17} />
                 </button>
@@ -2649,6 +2667,128 @@ export default function ChatClient() {
       </div>
 
       <style jsx global>{`
+        .messenger-shell {
+          --messenger-panel: #101a24;
+          --messenger-line: rgba(148, 163, 184, .13);
+          background: #0b141d !important;
+          height: 100vh;
+          height: 100dvh;
+          min-height: 0;
+          max-height: 100dvh;
+          overflow: hidden;
+        }
+        .messenger-timeline {
+          flex: 1 1 0%;
+          min-height: 0;
+          min-width: 0;
+          overflow-x: hidden;
+          overflow-y: auto;
+          overscroll-behavior-y: contain;
+          -webkit-overflow-scrolling: touch;
+          touch-action: pan-y;
+          scroll-behavior: auto;
+          scrollbar-width: thin;
+          overflow-anchor: auto;
+          -webkit-transform: translateZ(0);
+        }
+        .messenger-timeline > * {
+          min-width: 0;
+        }
+        .messenger-message-row,
+        .messenger-bubble-group,
+        .messenger-bubble {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        .messenger-composer {
+          flex: 0 0 auto;
+          padding-bottom: max(.75rem, env(safe-area-inset-bottom, 0px));
+        }
+        @media (max-width: 767px) {
+          .messenger-shell {
+            height: 100vh;
+            height: 100dvh;
+            max-height: 100dvh;
+            overscroll-behavior: none;
+          }
+          .messenger-timeline {
+            padding-top: .85rem !important;
+            padding-bottom: .85rem !important;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            scrollbar-width: none;
+          }
+          .messenger-timeline::-webkit-scrollbar {
+            display: none;
+          }
+          .messenger-header,
+          .messenger-composer {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+          }
+          .messenger-header {
+            padding-top: max(.65rem, env(safe-area-inset-top, 0px));
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .messenger-timeline {
+            scroll-behavior: auto !important;
+          }
+        }
+        .messenger-shell.messenger-light { background: #eef3f8 !important; }
+        .messenger-dark .messenger-header {
+          background: linear-gradient(110deg, rgba(13, 27, 39, .98), rgba(13, 22, 33, .96)) !important;
+          border-color: rgba(148, 163, 184, .13) !important;
+        }
+        .messenger-light .messenger-header {
+          background: rgba(248, 250, 252, .98) !important;
+          border-color: rgba(148, 163, 184, .25) !important;
+        }
+        .messenger-dark .messenger-timeline {
+          background-color: #0b141d;
+          background-image: radial-gradient(rgba(148,163,184,.075) .8px, transparent .8px), radial-gradient(ellipse at 50% 0%, rgba(22,135,248,.10), transparent 58%);
+          background-size: 22px 22px, 100% 100%;
+        }
+        .messenger-light .messenger-timeline {
+          background-color: #eef3f8;
+          background-image: radial-gradient(rgba(71,85,105,.10) .8px, transparent .8px), radial-gradient(ellipse at 50% 0%, rgba(22,135,248,.08), transparent 58%);
+          background-size: 22px 22px, 100% 100%;
+        }
+        .messenger-safety {
+          border-color: rgba(34,211,238,.16);
+          background: rgba(34,211,238,.055);
+          color: #94a3b8;
+          box-shadow: 0 8px 28px rgba(0,0,0,.08);
+        }
+        .messenger-bubble-group { display: flex; flex-direction: column; }
+        .messenger-avatar { background: linear-gradient(145deg, #164e63, #1e293b); color: #a5f3fc; border: 1px solid rgba(103,232,249,.2); }
+        .messenger-bubble-in { background: linear-gradient(145deg, #1b2a36, #17232d); border-color: rgba(148,163,184,.13); box-shadow: 0 5px 18px rgba(0,0,0,.13); }
+        .messenger-bubble-out { box-shadow: 0 7px 22px rgba(22,135,248,.20); }
+        .messenger-light .messenger-bubble-in { background: linear-gradient(145deg, #ffffff, #f7f9fc); border-color: #e2e8f0; color: #1e293b; box-shadow: 0 5px 18px rgba(15,23,42,.07); }
+        .messenger-light .messenger-avatar { background: linear-gradient(145deg, #dbeafe, #e0f2fe); color: #0369a1; border-color: #bae6fd; }
+        .messenger-menu { background: rgba(16,26,36,.97); border-color: rgba(148,163,184,.18); backdrop-filter: blur(18px); }
+        .messenger-dark .messenger-composer { background: rgba(11,20,29,.96) !important; border-color: rgba(148,163,184,.13) !important; }
+        .messenger-light .messenger-composer { background: rgba(248,250,252,.96) !important; border-color: rgba(148,163,184,.25) !important; }
+        .messenger-dark .messenger-next { border-color: rgba(148,163,184,.17); background: rgba(255,255,255,.045); color: #cbd5e1; }
+        .messenger-light .messenger-next { border-color: #dbe3ec; background: #fff; color: #475569; }
+        .messenger-dark .messenger-input { border-color: rgba(148,163,184,.16); background: #17232d; }
+        .messenger-light .messenger-input { border-color: #dbe3ec; background: #fff; }
+        .messenger-send { transition: transform .18s ease, filter .18s ease, box-shadow .18s ease; }
+        .messenger-send:hover:not(:disabled) { box-shadow: 0 8px 25px rgba(22,135,248,.34); }
+        .messenger-timeline::-webkit-scrollbar { width: 6px; }
+        .messenger-timeline::-webkit-scrollbar-thumb { background: rgba(148,163,184,.22); border-radius: 99px; }
+        @media (max-width: 640px) {
+          .messenger-timeline { padding: 1rem .8rem !important; }
+          .messenger-bubble-group { max-width: 88%; }
+          .messenger-composer { padding-left: .7rem !important; padding-right: .7rem !important; }
+          .messenger-compose-form { gap: .45rem; }
+          .messenger-next { padding-inline: .7rem; font-size: 10px; }
+          .messenger-input { padding-inline: 1rem; font-size: 16px; }
+        }
+        @media (max-width: 360px) {
+          .messenger-next { width: 42px; justify-content: center; padding: 0; font-size: 0; gap: 0; }
+          .messenger-next svg { width: 17px; height: 17px; }
+        }
         @keyframes messageIn {
           from {
             opacity: 0;
