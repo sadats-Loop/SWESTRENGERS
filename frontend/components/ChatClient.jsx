@@ -191,7 +191,7 @@ function TicTacToeBoard({
   }
 
   return (
-    <section className="mb-4 overflow-hidden rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-[#10252d] via-[#11191E] to-[#17172b] p-4 text-white shadow-[0_15px_45px_rgba(0,0,0,0.3)] animate-[messageIn_0.3s_ease-out]">
+<section className="mb-4 shrink-0 w-full min-w-0 overflow-hidden rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-[#10252d] via-[#11191E] to-[#17172b] p-4 text-white shadow-[0_15px_45px_rgba(0,0,0,0.3)] animate-[messageIn_0.3s_ease-out]">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
