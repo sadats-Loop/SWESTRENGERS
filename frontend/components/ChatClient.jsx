@@ -1957,7 +1957,7 @@ export default function ChatClient() {
                     <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-3xl border-2 border-cyan-300/40 bg-gradient-to-br from-cyan-400/20 to-violet-500/20 shadow-[0_8px_30px_rgba(34,211,238,0.18)]">
                       <span className="absolute inset-0 flex items-center justify-center text-3xl font-black text-cyan-100" aria-hidden="true">SA</span>
                       <img
-                        src="/sadat.png"
+                        src="/sadat.PNG"
                         alt="Sadat Shafin"
                         loading="lazy"
                         decoding="async"
